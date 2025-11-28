@@ -1,0 +1,3917 @@
+{
+	"info": {
+		"_postman_id": "e2075342-56b9-4e69-bddf-ffd73eb8f187",
+		"name": "NCP_web_Smoke_test",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "46679550",
+		"_collection_link": "https://cloudy-trinity-5879786.postman.co/workspace/Practices~25951b7e-d2d1-4d88-b0d5-4f602414e331/collection/46679550-e2075342-56b9-4e69-bddf-ffd73eb8f187?action=share&source=collection_link&creator=46679550"
+	},
+	"item": [
+		{
+			"name": "RetrieveAnonymousToken",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let responseJson = JSON.parse(pm.response.text())\r",
+							"let newAccessToken = responseJson.data.authToken;\r",
+							"pm.environment.set('Auth.Token', newAccessToken);\r",
+							"\r",
+							"\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "user-agent",
+						"value": "NCPANDROID",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Registration}}/RetrieveAnonymousToken",
+					"host": [
+						"{{BASEURI}}{{Registration}}"
+					],
+					"path": [
+						"RetrieveAnonymousToken"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AssignRole",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"roleCode\":\"{{roleCode}}\",\r\n  \"applicationName\": \"{{applicationName}}\",\r\n  \"cultureCode\": \"en-US\",\r\n  \"newSession\": true\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}/registrationssv/AssignRole",
+					"host": [
+						"{{BASEURI}}"
+					],
+					"path": [
+						"registrationssv",
+						"AssignRole"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetLogInInfo",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData = pm.response.json();\r",
+							"pm.environment.set(\"first\",jsonData.data.person.personInfo.name.first);\r",
+							"pm.environment.set(\"last\",jsonData.data.person.personInfo.name.last);\r",
+							"pm.environment.set(\"title\",jsonData.data.person.personInfo.name.title);\r",
+							"pm.environment.set(\"suffix\",jsonData.data.person.personInfo.name.suffix);\r",
+							"pm.environment.set(\"dateOfBirth_login_response\",jsonData.data.person.personInfo.details.dateOfBirth);\r",
+							"pm.environment.set(\"nationality\",jsonData.data.person.personInfo.details.nationality);\r",
+							"pm.environment.set(\"gender\",jsonData.data.person.personInfo.details.gender);\r",
+							"pm.environment.set(\"residentCountry\",jsonData.data.person.personInfo.details.residentCountry);\r",
+							"pm.environment.set(\"programNumber\",jsonData.data.person.personInfo.programs[0].programNumber);\r",
+							"pm.environment.set(\"programLevelCode\",jsonData.data.person.personInfo.programs[0].programLevelCode);\r",
+							"pm.environment.set(\"userKey\", jsonData.data.tokenResponse.userKey);\r",
+							"pm.environment.set(\"customerNumber\", jsonData.data.person.personInfo.customerNumber);\r",
+							"pm.environment.set(\"personKey\", jsonData.data.tokenResponse.personKey);\r",
+							"// Check and set personEmailKey\r",
+							"if (jsonData?.data?.person?.personInfo?.emailAddresses?.[0]?.personEmailKey) {\r",
+							"    pm.environment.set(\"personEmailKey\", jsonData.data.person.personInfo.emailAddresses[0].personEmailKey);\r",
+							"}\r",
+							"\r",
+							"// Check and set storedPaymentKey\r",
+							"if (jsonData?.data?.person?.personInfo?.storedPayments?.[0]?.storedPaymentKey) {\r",
+							"    pm.environment.set(\"storedPaymentKey\", jsonData.data.person.personInfo.storedPayments[0].storedPaymentKey);\r",
+							"}\r",
+							"\r",
+							"// Check and set personTravelDocumentKey\r",
+							"if (jsonData?.data?.person?.personInfo?.travelDocuments?.[0]?.personTravelDocumentKey) {\r",
+							"    pm.environment.set(\"personTravelDocumentKey\", jsonData.data.person.personInfo.travelDocuments[0].personTravelDocumentKey);\r",
+							"}\r",
+							"\r",
+							"// Check and set personPhoneNumberKey\r",
+							"if (jsonData?.data?.person?.personInfo?.phoneNumbers?.[0]?.personPhoneNumberKey) {\r",
+							"    pm.environment.set(\"personPhoneNumberKey\", jsonData.data.person.personInfo.phoneNumbers[0].personPhoneNumberKey);\r",
+							"}\r",
+							"\r",
+							"// Check for the presence of 'personTravelDocumentKey' and set it as an environment variable if present\r",
+							"pm.test(\"Check and save personTravelDocumentKey if present\", function () {\r",
+							"    const travelDocs = jsonData.data.person.personInfo.travelDocuments;\r",
+							"    if (travelDocs.length > 0) {\r",
+							"        const travelDocumentKey = travelDocs[0].personTravelDocumentKey;\r",
+							"        if (travelDocumentKey) {\r",
+							"            pm.environment.set(\"personTravelDocumentKey\", travelDocumentKey);\r",
+							"            pm.expect(travelDocumentKey).to.exist;\r",
+							"        }\r",
+							"    }\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"let responseJson = JSON.parse(pm.response.text())\r",
+							"let newAccessToken = responseJson.data.tokenResponse.authToken;\r",
+							"pm.environment.set('Auth.Token', newAccessToken);\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "user-agent",
+						"value": "NCPWEB",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"applicationName\": \"{{applicationName}}\",\r\n  \"credentials\": {\r\n     \"username\": \"{{username}}\", \r\n     \"password\": \"{{password}}\", \r\n    \"alternateIdentifier\": null,   \r\n    \"domain\": \"WWW\",\r\n    \"location\": null,\r\n    \"loginRole\": null\r\n  },\r\n  \"cultureCode\": null\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Registration}}/GetLogInInfo",
+					"host": [
+						"{{BASEURI}}{{Registration}}"
+					],
+					"path": [
+						"GetLogInInfo"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetMemberSubPrograms",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}",
+						"type": "text"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}",
+						"type": "text"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					},
+					{
+						"key": "memberId",
+						"value": "{{programNumber}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Loyalty}}/GetMemberSubPrograms",
+					"host": [
+						"{{BASEURI}}{{Loyalty}}"
+					],
+					"path": [
+						"GetMemberSubPrograms"
+					],
+					"query": [
+						{
+							"key": "personKey",
+							"value": "{{personKey}}",
+							"disabled": true
+						},
+						{
+							"key": "memberID",
+							"value": "{{programNumber}}",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetOriginAirportList",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Referencedata}}/GetOriginAirportList",
+					"host": [
+						"{{BASEURI}}{{Referencedata}}"
+					],
+					"path": [
+						"GetOriginAirportList"
+					],
+					"query": [
+						{
+							"key": "authToken",
+							"value": "{{Auth.Token}}",
+							"disabled": true
+						},
+						{
+							"key": "Ocp-Apim-Subscription-Key",
+							"value": "{{RestAPIMKey}}",
+							"disabled": true
+						},
+						{
+							"key": "FrontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetDestinationAirports",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}",
+						"disabled": true
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Referencedata}}/GetDestinationAirports?originAirport={{Origin}}",
+					"host": [
+						"{{BASEURI}}{{Referencedata}}"
+					],
+					"path": [
+						"GetDestinationAirports"
+					],
+					"query": [
+						{
+							"key": "originAirport",
+							"value": "{{Origin}}"
+						},
+						{
+							"key": "FrontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetTripSchedule",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Availability}}/GetTripSchedule?Origin={{Origin}}&Destination={{Destination}}&BeginDate={{BeginDate}}&EndDate={{EndDate}}&Type=4",
+					"host": [
+						"{{BASEURI}}{{Availability}}"
+					],
+					"path": [
+						"GetTripSchedule"
+					],
+					"query": [
+						{
+							"key": "Origin",
+							"value": "{{Origin}}"
+						},
+						{
+							"key": "Destination",
+							"value": "{{Destination}}"
+						},
+						{
+							"key": "BeginDate",
+							"value": "{{BeginDate}}"
+						},
+						{
+							"key": "EndDate",
+							"value": "{{EndDate}}"
+						},
+						{
+							"key": "Type",
+							"value": "4"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "MarketNotes",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Availability}}/MarketNotes?origin={{Origin}}&destination={{Destination}}",
+					"host": [
+						"{{BASEURI}}{{Availability}}"
+					],
+					"path": [
+						"MarketNotes"
+					],
+					"query": [
+						{
+							"key": "origin",
+							"value": "{{Origin}}"
+						},
+						{
+							"key": "destination",
+							"value": "{{Destination}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "FlightAvailabilitySimpleSearch",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var response = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"var responseJson = pm.response.json();\r",
+							"var results = responseJson.data.results;\r",
+							"\r",
+							"pm.test(\"Combine extraction of journeyKey, standardfareAvailabilityKey, segmentKey and identifier for 1 way\", function () {\r",
+							"    const journeysAvailable = responseJson.data.results[0].trips[0].journeysAvailableByMarket;\r",
+							"    const firstMarketKey = Object.keys(journeysAvailable)[0];\r",
+							"    const [origin, destination] = firstMarketKey.split(\"|\");\r",
+							"\r",
+							"    pm.environment.set(\"origin\", origin);\r",
+							"    pm.environment.set(\"destination\", destination);\r",
+							"\r",
+							"    const key = `${origin}|${destination}`;\r",
+							"    let foundConnectFlight = false; // Flag to indicate if a Connect flight has been found\r",
+							"\r",
+							"    results.forEach(result => {\r",
+							"        if (foundConnectFlight) return; // Exit if a Connect flight has already been found\r",
+							"\r",
+							"        result.trips.forEach(trip => {\r",
+							"            if (foundConnectFlight) return; // Exit if a Connect flight has already been found\r",
+							"\r",
+							"            trip.journeysAvailableByMarket[key].forEach(journey => {\r",
+							"                if (foundConnectFlight) return; // Exit if a Connect flight has already been found\r",
+							"\r",
+							"                if (journey.flightType === 'NonStop') {\r",
+							"                    const journeyKey = journey.journeyKey;\r",
+							"\r",
+							"                    journey.fares.forEach(fare => {\r",
+							"                        const standardfareAvailabilityKey = fare.standardfareAvailabilityKey;\r",
+							"\r",
+							"                        // Extract from the current journey's segments\r",
+							"                        const firstSegment = journey.segments[0];\r",
+							"                        const firstIdentifier = firstSegment.identifier.identifier;\r",
+							"                        const segmentKey_1 = firstSegment.segmentKey;\r",
+							"                        // const destination_1 = firstSegment.designator.destination;\r",
+							"                        // const origin_1 = firstSegment.designator.origin;\r",
+							"\r",
+							"\r",
+							"                        // const secondSegment = journey.segments[1];\r",
+							"                        // const secondIdentifier = secondSegment.identifier.identifier;\r",
+							"                        // const segmentKey_2 = secondSegment.segmentKey;\r",
+							"                        // const destination_2 = secondSegment.designator.destination;\r",
+							"                        // const origin_2 = secondSegment.designator.origin;\r",
+							"\r",
+							"                        // console.log(`journeyKey: ${journeyKey}, standardfareAvailabilityKey: ${standardfareAvailabilityKey}, FirstIdentifier: ${firstIdentifier}, segmentKey_1: ${segmentKey_1}, secondIdentifier: ${secondIdentifier}, segmentKey_2: ${segmentKey_2},destination_1:${destination_1},origin_1:${origin_1}, destination_2:${destination_2},origin_2:${origin_2} `);\r",
+							"\r",
+							"                        pm.environment.set(\"journeyKey\", journeyKey);\r",
+							"                        pm.environment.set(\"standardfareAvailabilityKey\", standardfareAvailabilityKey);\r",
+							"                        pm.environment.set(\"FirstIdentifier\", firstIdentifier);\r",
+							"                        pm.environment.set(\"segmentKey_1\", segmentKey_1);\r",
+							"\r",
+							"                        console.log(pm.environment.get(\"journeyKey\"));\r",
+							"                        // pm.environment.set(\"secondIdentifier\", secondIdentifier);\r",
+							"                        // pm.environment.set(\"segmentKey_2\", segmentKey_2);\r",
+							"                        // pm.environment.set(\"destination_1\", destination_1);\r",
+							"                        // pm.environment.set(\"origin_1\", origin_1);\r",
+							"                        // pm.environment.set(\"destination_2\", destination_2);\r",
+							"                        // pm.environment.set(\"origin_2\", origin_2);\r",
+							"\r",
+							"                        // Set the flag to true to indicate a Connect flight has been found\r",
+							"                        foundConnectFlight = true;\r",
+							"\r",
+							"                        // Break the loop\r",
+							"                        return; // This will break the innermost loop\r",
+							"                    });\r",
+							"\r",
+							"                    // Break the outer loop as well\r",
+							"                    return; // This will break the second loop\r",
+							"                }\r",
+							"            });\r",
+							"        });\r",
+							"    });\r",
+							"});\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							"// pm.test(\"Combine extraction of journeyKey, standardfareAvailabilityKey, segmentKey and identifier for 1 way\", function () {\r",
+							"//     const journeysAvailable = responseJson.data.results[0].trips[0].journeysAvailableByMarket;\r",
+							"//     const firstMarketKey = Object.keys(journeysAvailable)[0];\r",
+							"//     const [origin, destination] = firstMarketKey.split(\"|\");\r",
+							"\r",
+							"//     pm.environment.set(\"origin\", origin);\r",
+							"//     pm.environment.set(\"destination\", destination);\r",
+							"\r",
+							"//     const key = `${origin}|${destination}`;\r",
+							"//     let foundConnectFlight = false; // Flag to indicate if a Connect flight has been found\r",
+							"\r",
+							"//     results.forEach(result => {\r",
+							"//         if (foundConnectFlight) return; // Exit if a Connect flight has already been found\r",
+							"\r",
+							"//         result.trips.forEach(trip => {\r",
+							"//             if (foundConnectFlight) return; // Exit if a Connect flight has already been found\r",
+							"\r",
+							"//             trip.journeysAvailableByMarket[key].forEach(journey => {\r",
+							"//                 if (foundConnectFlight) return; // Exit if a Connect flight has already been found\r",
+							"\r",
+							"//                 if (journey.flightType === 'Connect') {\r",
+							"//                     const journeyKey = journey.journeyKey;\r",
+							"\r",
+							"//                     journey.fares.forEach(fare => {\r",
+							"//                         const standardfareAvailabilityKey = fare.standardfareAvailabilityKey;\r",
+							"\r",
+							"//                         // Extract from the current journey's segments\r",
+							"//                         const firstSegment = journey.segments[0];\r",
+							"//                         const firstIdentifier = firstSegment.identifier.identifier;\r",
+							"//                         const segmentKey_1 = firstSegment.segmentKey;\r",
+							"//                         const destination_1 = firstSegment.designator.destination;\r",
+							"//                         const origin_1 = firstSegment.designator.origin;\r",
+							"\r",
+							"\r",
+							"//                         const secondSegment = journey.segments[1];\r",
+							"//                         const secondIdentifier = secondSegment.identifier.identifier;\r",
+							"//                         const segmentKey_2 = secondSegment.segmentKey;\r",
+							"//                         const destination_2 = secondSegment.designator.destination;\r",
+							"//                         const origin_2 = secondSegment.designator.origin;\r",
+							"\r",
+							"//                         // console.log(`journeyKey: ${journeyKey}, standardfareAvailabilityKey: ${standardfareAvailabilityKey}, FirstIdentifier: ${firstIdentifier}, segmentKey_1: ${segmentKey_1}, secondIdentifier: ${secondIdentifier}, segmentKey_2: ${segmentKey_2},destination_1:${destination_1},origin_1:${origin_1}, destination_2:${destination_2},origin_2:${origin_2} `);\r",
+							"\r",
+							"//                         pm.environment.set(\"journeyKey\", journeyKey);\r",
+							"//                         pm.environment.set(\"standardfareAvailabilityKey\", standardfareAvailabilityKey);\r",
+							"//                         pm.environment.set(\"FirstIdentifier\", firstIdentifier);\r",
+							"//                         pm.environment.set(\"segmentKey_1\", segmentKey_1);\r",
+							"//                         pm.environment.set(\"secondIdentifier\", secondIdentifier);\r",
+							"//                         pm.environment.set(\"segmentKey_2\", segmentKey_2);\r",
+							"//                         pm.environment.set(\"destination_1\", destination_1);\r",
+							"//                         pm.environment.set(\"origin_1\", origin_1);\r",
+							"//                         pm.environment.set(\"destination_2\", destination_2);\r",
+							"//                         pm.environment.set(\"origin_2\", origin_2);\r",
+							"\r",
+							"//                         // Set the flag to true to indicate a Connect flight has been found\r",
+							"//                         foundConnectFlight = true;\r",
+							"\r",
+							"//                         // Break the loop\r",
+							"//                         return; // This will break the innermost loop\r",
+							"//                     });\r",
+							"\r",
+							"//                     // Break the outer loop as well\r",
+							"//                     return; // This will break the second loop\r",
+							"//                 }\r",
+							"//             });\r",
+							"//         });\r",
+							"//     });\r",
+							"// });\r",
+							"\r",
+							"\r",
+							"\r",
+							"// pm.test(\"Combine extraction of journeyKey, standardfareAvailabilityKey, segmentKey and identifier for 2 way\", function () {\r",
+							"//     const journeysAvailable_R = results[1].trips[0].journeysAvailableByMarket;\r",
+							"//     const firstMarketKey_R = Object.keys(journeysAvailable_R)[0];\r",
+							"//     const [origin_R, destination_R] = firstMarketKey_R.split(\"|\");\r",
+							"\r",
+							"//     pm.environment.set(\"origin_R\", origin_R);\r",
+							"//     // console.log(pm.environment.get(\"origin_R\"));\r",
+							"\r",
+							"//     pm.environment.set(\"destination_R\", destination_R);\r",
+							"//     // console.log(pm.environment.get(\"destination_R\"));\r",
+							"\r",
+							"//     const key_R = `${origin_R}|${destination_R}`;\r",
+							"//     let foundConnectFlight_R = false;\r",
+							"\r",
+							"//     results.forEach(result => {\r",
+							"//         if (foundConnectFlight_R) return;\r",
+							"\r",
+							"//         result.trips.forEach(trip => {\r",
+							"//             if (foundConnectFlight_R) return;\r",
+							"\r",
+							"//             const journeys = trip.journeysAvailableByMarket[key_R];\r",
+							"//             if (!journeys) return;\r",
+							"\r",
+							"//             journeys.forEach(journey_R => {\r",
+							"//                 if (foundConnectFlight_R) return;\r",
+							"\r",
+							"//                 if (journey_R.flightType === 'Connect') {\r",
+							"//                     const journeyKey_2 = journey_R.journeyKey;\r",
+							"\r",
+							"//                     journey_R.fares.forEach(fare => {\r",
+							"//                         const standardfareAvailabilityKey_2 = fare.standardfareAvailabilityKey;\r",
+							"\r",
+							"//                         const firstSegment = journey_R.segments[0];\r",
+							"//                         const secondSegment = journey_R.segments[1];\r",
+							"\r",
+							"//                         pm.environment.set(\"journeyKey_2\", journeyKey_2);\r",
+							"//                         pm.environment.set(\"standardfareAvailabilityKey_2\", standardfareAvailabilityKey_2);\r",
+							"//                         pm.environment.set(\"FirstIdentifier_R1\", firstSegment.identifier.identifier);\r",
+							"//                         pm.environment.set(\"segmentKey_R1\", firstSegment.segmentKey);\r",
+							"//                         pm.environment.set(\"secondIdentifier_R2\", secondSegment.identifier.identifier);\r",
+							"//                         pm.environment.set(\"segmentKey_R2\", secondSegment.segmentKey);\r",
+							"//                         pm.environment.set(\"destination_R1\", firstSegment.designator.destination);\r",
+							"//                         pm.environment.set(\"origin_R1\", firstSegment.designator.origin);\r",
+							"//                         pm.environment.set(\"origin_R2\", secondSegment.designator.origin);\r",
+							"//                         pm.environment.set(\"destination_R2\", secondSegment.designator.destination);\r",
+							"\r",
+							"//                         // console.log(pm.environment.get(\"journeyKey_2\"));\r",
+							"//                         // console.log(pm.environment.get(\"standardfareAvailabilityKey_2\"));\r",
+							"//                         // console.log(pm.environment.get(\"FirstIdentifier_R1\"));\r",
+							"//                         // console.log(pm.environment.get(\"segmentKey_R1\"));\r",
+							"//                         // console.log(pm.environment.get(\"secondIdentifier_R2\"));\r",
+							"//                         // console.log(pm.environment.get(\"segmentKey_R2\"));\r",
+							"//                         // console.log(pm.environment.get(\"destination_R1\"));\r",
+							"//                         // console.log(pm.environment.get(\"origin_R1\"));\r",
+							"//                         // console.log(pm.environment.get(\"origin_R2\"));\r",
+							"//                         // console.log(pm.environment.get(\"destination_R2\"));\r",
+							"\r",
+							"\r",
+							"//                         foundConnectFlight_R = true;\r",
+							"//                         return;\r",
+							"//                     });\r",
+							"\r",
+							"//                     return;\r",
+							"//                 }\r",
+							"//             });\r",
+							"//         });\r",
+							"//     });\r",
+							"// });\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {}
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"flightAvailabilityRequestModel\": {\r\n\"origin\": \"{{Origin}}\",\r\n  \"destination\": \"{{Destination}}\",\r\n  \"searchDestinationMacs\": null,\r\n  \"searchOriginMacs\": null,\r\n  \"BeginDate\": \"{{BeginDate}}\",\r\n  \"EndDate\": \"{{EndDate}}\",\r\n  \"Passengers\": {\r\n    \"Types\": [\r\n      {\r\n        \"Type\": \"ADT\",\r\n        \"discountCode\": null,\r\n        \"Count\": 1\r\n      }\r\n    ],\r\n    \"ResidentCountry\": \"US\"\r\n  },\r\n  \"Codes\": {\r\n    \"CurrencyCode\": \"USD\",\r\n    \"promotionCode\": null,\r\n    \"sourceOrganization\": null,\r\n    \"currentSourceOrganization\": null\r\n  },\r\n  \"Filters\": {\r\n    \"FareInclusionType\": \"DEFAULT\",\r\n    \"CompressionType\": \"1\",\r\n    \"MaxPrice\": null,\r\n    \"MinPrice\": null,\r\n    \"loyalty\": \"2\",\r\n    \"IncludeAllotments\": true,\r\n    \"ExclusionType\": null,\r\n    \"SortOptions\": [\r\n      2\r\n    ],\r\n    \"productClasses\": null,\r\n    \"TravelClasses\": null,\r\n    \"fareTypes\": [\r\n      \"R\",\r\n      \"TC\",\r\n      \"GW\",\r\n      \"FB\"\r\n    ],\r\n    \"ClassesOfService\": null,\r\n    \"CarrierCode\": null,\r\n    \"Identifier\": null,\r\n    \"Type\": \"All\",\r\n    \"ConnectionType\": \"3\",\r\n    \"MaxConnections\": 10,\r\n    \"BundleControlFilter\": \"2\"\r\n  },\r\n  \"TaxesAndFees\": \"TaxesAndFees\",\r\n  \"SsrCollectionsMode\": null,\r\n  \"NumberOfFaresPerJourney\": 1,\r\n  \"ReturnEmptyResults\": null,\r\n  \"InboundOutbound\": null\r\n  }\r\n}"
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Availability}}/FlightAvailabilitySimpleSearch",
+					"host": [
+						"{{BASEURI}}{{Availability}}"
+					],
+					"path": [
+						"FlightAvailabilitySimpleSearch"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "ClearBooking",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Booking}}/ClearBooking",
+					"host": [
+						"{{BASEURI}}{{Booking}}"
+					],
+					"path": [
+						"ClearBooking"
+					],
+					"query": [
+						{
+							"key": "authToken",
+							"value": "{{Auth.Token}}",
+							"disabled": true
+						},
+						{
+							"key": "frontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "OTPData",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Availability}}/OTPData?departureStation={{Origin}}&arrivalStation={{Destination}}&departureDate={{BeginDate}}&carrierCode=F9&flightNumber={{FirstIdentifier}}",
+					"host": [
+						"{{BASEURI}}{{Availability}}"
+					],
+					"path": [
+						"OTPData"
+					],
+					"query": [
+						{
+							"key": "departureStation",
+							"value": "{{Origin}}"
+						},
+						{
+							"key": "arrivalStation",
+							"value": "{{Destination}}"
+						},
+						{
+							"key": "departureDate",
+							"value": "{{BeginDate}}"
+						},
+						{
+							"key": "carrierCode",
+							"value": "F9"
+						},
+						{
+							"key": "flightNumber",
+							"value": "{{FirstIdentifier}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "NFAvailabilityTripSell",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const response = pm.response.json();\r",
+							"\r",
+							"const passengerData = response.data.breakdown.passengers;\r",
+							"const allPassengerIds = Object.keys(passengerData);\r",
+							"\r",
+							"for (let i = 0; i < allPassengerIds.length; i++) {\r",
+							"  const id = allPassengerIds[i];\r",
+							"  const key = passengerData[id].passengerKey;\r",
+							"  pm.environment.set(`passengerKey_${i + 1}`, key);\r",
+							"//   console.log(`Passenger ID: ${id} | passengerKey: ${key}`);\r",
+							"    // console.log (pm.collectionVariables.get(\"passengerKey_1\"));\r",
+							"    // console.log (pm.collectionVariables.get(\"passengerKey_2\"))\r",
+							"}\r",
+							"\r",
+							"\r",
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"keys\": [\r\n        {\r\n            \"journeyKey\": \"{{journeyKey}}\",\r\n            \"fareAvailabilityKey\": \"{{standardfareAvailabilityKey}}\"\r\n        }\r\n    ],\r\n    \"passengers\": {\r\n        \"types\": [\r\n            {\r\n                \"type\": \"ADT\",\r\n                \"count\": 1\r\n            }\r\n        ],\r\n        \"residentCountry\": \"US\"\r\n    },\r\n    \"currencyCode\": \"USD\",\r\n    \"infantCount\": 0,\r\n    \"promotionCode\": null,\r\n    \"serviceBundleCodes\": [\r\n        \"\"\r\n    ], //BUSB or PRMB or ECOB\r\n    \"applyServiceBundle\":1 // 0 = Yes 1 = No\r\n}\r\n"
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Availability}}/NFAvailabilityTripSell",
+					"host": [
+						"{{BASEURI}}{{Availability}}"
+					],
+					"path": [
+						"NFAvailabilityTripSell"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DiscountDenFareDetails",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Parse response\r",
+							"let jsonData = pm.response.json();\r",
+							"\r",
+							"// ✅ Validate HTTP status code\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// ✅ Validate top-level fields\r",
+							"pm.test(\"Validate status and message\", function () {\r",
+							"    pm.expect(jsonData).to.have.property(\"status\", 200);\r",
+							"    pm.expect(jsonData).to.have.property(\"message\", \"Success\");\r",
+							"});\r",
+							"\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}",
+						"type": "text"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}",
+						"type": "text"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Registration}}/DiscountDenFareDetails?memberCode={{programLevelCode}}",
+					"host": [
+						"{{BASEURI}}{{Registration}}"
+					],
+					"path": [
+						"DiscountDenFareDetails"
+					],
+					"query": [
+						{
+							"key": "memberCode",
+							"value": "{{programLevelCode}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GoWildFareDetails",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData = pm.response.json();\r",
+							"pm.environment.set(\"signupcodefee\",jsonData.data[3].goWildFareCodes[0].values);\r",
+							"pm.environment.set(\"signupprice\",jsonData.data[3].goWildFareCodes[0].fare);\r",
+							"pm.environment.set(\"enrollcodefee\",jsonData.data[3].goWildFareCodes[1].values);\r",
+							"pm.environment.set(\"enrollprice\",jsonData.data[3].goWildFareCodes[1].fare);\r",
+							"\r",
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}",
+						"type": "text"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}",
+						"type": "text"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Registration}}/GoWildFareDetails",
+					"host": [
+						"{{BASEURI}}{{Registration}}"
+					],
+					"path": [
+						"GoWildFareDetails"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "LoyaltyAddFee",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"feerequest\": [\r\n    {\r\n      \"collectedCurrencyCode\": \"USD\",\r\n      \"feeCode\": \"{{signupcodefee}}\",\r\n      \"feePricingMode\": 0,\r\n      \"amount\":{{signupprice}}\r\n    }\r\n  ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Booking}}/LoyaltyAddFee",
+					"host": [
+						"{{BASEURI}}{{Booking}}"
+					],
+					"path": [
+						"LoyaltyAddFee"
+					],
+					"query": [
+						{
+							"key": "Auth",
+							"value": null,
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "PassengerSSRSAvailability",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData = pm.response.json();\r",
+							"pm.environment.set(\"wchc\", Object.values(jsonData.data.journeySsrs[0].ssrs[8].passengersAvailability)[0].ssrKey);\r",
+							"pm.environment.set(\"flex\", Object.values(jsonData.data.journeySsrs[0].ssrs[60].passengersAvailability)[0].ssrKey);\r",
+							"console.log(Object.values(jsonData.data.journeySsrs[0].ssrs[78].passengersAvailability)[0].ssrKey);\r",
+							"\r",
+							"\r",
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"trips\": [\r\n    {\r\n      \"destination\": \"{{Destination}}\",\r\n      \"origin\": \"{{Origin}}\",\r\n      \"departureDate\": \"{{BeginDate}}\",\r\n      \"identifier\": {\r\n        \"identifier\": \"{{FirstIdentifier}}\",\r\n        \"carrierCode\": \"f9\",\r\n        \"opSuffix\": \"\"\r\n      }\r\n    }\r\n  ],\r\n  \"passengerKeys\": [\r\n    \"{{passengerKey_1}}\"\r\n  ],\r\n  \"currencyCode\": \"USD\",\r\n  \"feePricingMode\": 0,\r\n  \"ssrAvailabilityMode\": \"\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Passenger}}/PassengerSSRSAvailability",
+					"host": [
+						"{{BASEURI}}{{Passenger}}"
+					],
+					"path": [
+						"PassengerSSRSAvailability"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetProvinceStates",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Referencedata}}/GetProvinceStates?activeOnly=true&startIndex=0&itemCount=0",
+					"host": [
+						"{{BASEURI}}{{Referencedata}}"
+					],
+					"path": [
+						"GetProvinceStates"
+					],
+					"query": [
+						{
+							"key": "activeOnly",
+							"value": "true"
+						},
+						{
+							"key": "startIndex",
+							"value": "0"
+						},
+						{
+							"key": "itemCount",
+							"value": "0"
+						},
+						{
+							"key": "",
+							"value": "",
+							"disabled": true
+						},
+						{
+							"key": "",
+							"value": "",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetStatesByCountryCode",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "accept",
+						"value": "*/*",
+						"disabled": true
+					},
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}",
+						"disabled": true
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Referencedata}}/GetStatesByCountryCode?countryCode={{countryCode}}",
+					"host": [
+						"{{BASEURI}}{{Referencedata}}"
+					],
+					"path": [
+						"GetStatesByCountryCode"
+					],
+					"query": [
+						{
+							"key": "eTag",
+							"value": "a",
+							"disabled": true
+						},
+						{
+							"key": "countryCode",
+							"value": "{{countryCode}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "UpdatePassenger",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"\r",
+							"// Test the response status code\r",
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Test the response time\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"passengerUpdateRequest\": [\r\n    {\r\n      \"passengerKey\": \"{{passengerKey_1}}\",\r\n      \"waiveNameChangeFees\": true,\r\n      \"passengerUpdate\": {\r\n        \"name\": {\r\n          \"first\": \"{{first}}\",\r\n          \"middle\": \"\",\r\n          \"last\": \"{{last}}\",\r\n          \"title\": \"\",\r\n          \"suffix\": \"\"\r\n        },\r\n        \"discountCode\": null,\r\n    \"customerNumber\": \"{{customerNumber}}\",\r\n     \"ProgramNumber\":\"{{programNumber}}\",\r\n        \"info\": {\r\n          \"nationality\": \"{{nationality}}\",\r\n          \"residentCountry\": \"{{residentCountry}}\",\r\n          \"gender\": {{gender}},\r\n          \"dateOfBirth\": \"{{dateOfBirth_login_response}}\"\r\n        }\r\n        , \"program\":{\r\n           \"code\":\"F9\",\r\n            \"LevelCode\":\"{{programLevelCode}}\",\r\n     \"Number\":\"{{programNumber}}\"\r\n        }\r\n      },\r\n      \"passengerDoc\": [\r\n                           \r\n      ]\r\n    } \r\n\r\n  ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Passenger}}/UpdatePassenger",
+					"host": [
+						"{{BASEURI}}{{Passenger}}"
+					],
+					"path": [
+						"UpdatePassenger"
+					],
+					"query": [
+						{
+							"key": "authToken",
+							"value": "{{Auth.Token}}",
+							"disabled": true
+						},
+						{
+							"key": "frontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						},
+						{
+							"key": "passengerKey",
+							"value": "MCFBRFQ-",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AddPassengerContacts",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.expect(pm.response.code).to.equal(200);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"phoneNumbers\": [\r\n    {\r\n      \"number\": \"9876543210\",\r\n      \"type\": 0\r\n    }\r\n  ],\r\n  \"address\": {\r\n    \"lineOne\": \"US St\",\r\n    \"lineTwo\": null,\r\n    \"countryCode\": \"US\",\r\n    \"provinceState\": \"TX\",\r\n    \"city\": \"Austin\",\r\n    \"postalCode\": \"79922\"\r\n  },\r\n  \"emailAddress\": \"c118537+EDiamond@flyfrontier.com\",\r\n  \"name\": {\r\n    \"first\": \"Divakaran\",\r\n    \"middle\": \"\",\r\n    \"last\": \"Diamond\",\r\n    \"title\": \"MR\"\r\n  },\r\n  \"contactTypeCode\": \"P\",\r\n  \"customerNumber\": \"9370160252\"\r\n\r\n}"
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Passenger}}/AddPassengerContacts",
+					"host": [
+						"{{BASEURI}}{{Passenger}}"
+					],
+					"path": [
+						"AddPassengerContacts"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AddPassengersSSrsForBoardingZoneConsistency",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}",
+						"type": "text"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}",
+						"type": "text"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Booking}}/AddPassengersSSrsForBoardingZoneConsistency",
+					"host": [
+						"{{BASEURI}}{{Booking}}"
+					],
+					"path": [
+						"AddPassengersSSrsForBoardingZoneConsistency"
+					],
+					"query": [
+						{
+							"key": "passengerKey",
+							"value": "MCFBRFQ-",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetBookingBundles",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Bundles}}/GetBookingBundles?roleCode={{roleCode}}",
+					"host": [
+						"{{BASEURI}}{{Bundles}}"
+					],
+					"path": [
+						"GetBookingBundles"
+					],
+					"query": [
+						{
+							"key": "roleCode",
+							"value": "{{roleCode}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "ApplyBundle",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}",
+						"disabled": true
+					},
+					{
+						"key": "planitasToken",
+						"value": "{{planitasToken}}",
+						"disabled": true
+					},
+					{
+						"key": "Content-Type",
+						"value": "",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"bundleCode\": \"{{bundleCode}}\",\r\n    \"roleCode\": \"{{roleCode}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Bundles}}/ApplyBundle",
+					"host": [
+						"{{BASEURI}}{{Bundles}}"
+					],
+					"path": [
+						"ApplyBundle"
+					],
+					"query": [
+						{
+							"key": "bundleId",
+							"value": "16",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "SeatMapBySegmentKey",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response time is less than 2000ms\", function () {",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+							"});",
+							"",
+							"pm.test(\"Check for availability unit and set environment variables\", function () {",
+							"    const responseJson = pm.response.json();",
+							"    const data = responseJson.data;",
+							"",
+							"    // Check if data exists and is an array",
+							"    if (!data || !Array.isArray(data)) {",
+							"        console.log(\"No data array found in response\");",
+							"        return;",
+							"    }",
+							"",
+							"    // Loop through the data array",
+							"    for (let i = 0; i < data.length; i++) {",
+							"        // Check if nested properties exist",
+							"        if (!data[i].seatMap || !data[i].seatMap.decks || !data[i].seatMap.decks['1']) {",
+							"            continue;",
+							"        }",
+							"",
+							"        const deck = data[i].seatMap.decks['1'];",
+							"        ",
+							"        // Check if compartments and Y compartment exist",
+							"        if (!deck.compartments || !deck.compartments.Y || !deck.compartments.Y.units) {",
+							"            continue;",
+							"        }",
+							"",
+							"        const units = deck.compartments.Y.units;",
+							"",
+							"        // Check each unit in the units array",
+							"        for (let j = 0; j < units.length; j++) {",
+							"            // Only proceed if assignable is true",
+							"            if (units[j].availability === 5) {",
+							"                pm.environment.set(\"UnitKey\", units[j].unitKey);",
+							"                pm.environment.set(\"designator\", units[j].designator);",
+							"                console.log(pm.environment.get(\"UnitKey\"));",
+							"                console.log(pm.environment.get(\"designator\"));",
+							"",
+							"                return; // Exit after setting the first assignable unit",
+							"            }",
+							"        }",
+							"    }",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Seats}}/SeatMapBySegmentKey?segmentKey={{segmentKey_1}}&feePricingMode=0&collectedCurrencyCode=USD&includePropertyLookup=true&cultureCode=en-us",
+					"host": [
+						"{{BASEURI}}{{Seats}}"
+					],
+					"path": [
+						"SeatMapBySegmentKey"
+					],
+					"query": [
+						{
+							"key": "segmentKey",
+							"value": "{{segmentKey_1}}"
+						},
+						{
+							"key": "feePricingMode",
+							"value": "0"
+						},
+						{
+							"key": "collectedCurrencyCode",
+							"value": "USD"
+						},
+						{
+							"key": "includePropertyLookup",
+							"value": "true"
+						},
+						{
+							"key": "cultureCode",
+							"value": "en-us"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AddSeatByPassengerUnitKey",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "\r\n{\r\n  \"passengerKey\": \"{{passengerKey_1}}\",\r\n  \"unitKey\": \"{{UnitKey}}\",\r\n  \"addPassengerSeatUnitRequest\": {\r\n    \"collectedCurrencyCode\": \"USD\",\r\n    \"inventoryControl\": 0,\r\n    \"seatAssignmentMode\": 0,\r\n    \"feePricingMode\": 0,\r\n    \"waiveFee\": true,\r\n    \"ignoreSeatSsrs\": true,\r\n    \"journeyKey\": \"{{journeyKey}}\"\r\n  }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Seats}}/AddSeatByPassengerUnitKey",
+					"host": [
+						"{{BASEURI}}{{Seats}}"
+					],
+					"path": [
+						"AddSeatByPassengerUnitKey"
+					],
+					"query": [
+						{
+							"key": "passengerKey",
+							"value": "MCFBRFQ-",
+							"disabled": true
+						},
+						{
+							"key": "unitKey",
+							"value": "RjkhMzg0NCEgITYzODU0OTIzNjgwMDAwMDAwMCFMQVMhREVOITFBIVk-",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetSSRSKey",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"\r",
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							"var jsonData = pm.response.json();\r",
+							"var ssrCodes = ['COB1', 'BAG1', 'BAG2', 'BAG3', 'BAG4', 'BAG5', 'BAG6'];\r",
+							"var passengerIndexMap = {}; // To assign consistent index to each passenger\r",
+							"\r",
+							"// Loop through journeySsrs\r",
+							"jsonData.data.journeySsrs.forEach(function(journey) {\r",
+							"    journey.ssrs.forEach(function(ssr) {\r",
+							"        if (ssrCodes.includes(ssr.ssrCode)) {\r",
+							"            var passengers = ssr.passengersAvailability;\r",
+							"            for (var passengerKey in passengers) {\r",
+							"                if (passengers.hasOwnProperty(passengerKey)) {\r",
+							"                    // Assign index to passenger if not already assigned\r",
+							"                    if (!(passengerKey in passengerIndexMap)) {\r",
+							"                        passengerIndexMap[passengerKey] = Object.keys(passengerIndexMap).length + 1;\r",
+							"                    }\r",
+							"\r",
+							"                    var passengerIndex = passengerIndexMap[passengerKey];\r",
+							"                    var ssrKey = passengers[passengerKey].ssrKey;\r",
+							"                    var variableName = `ssrKey_${ssr.ssrCode}_P${passengerIndex}`;\r",
+							"                    pm.environment.set(variableName, ssrKey);\r",
+							"                }\r",
+							"            }\r",
+							"        }\r",
+							"    });\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"trips\": [\r\n    {\r\n      \"destination\": \"{{Destination}}\",\r\n      \"origin\": \"{{Origin}}\",\r\n      \"departureDate\": \"{{BeginDate}}\",\r\n      \"identifier\": {\r\n        \"identifier\": \"{{FirstIdentifier}}\", //3293\r\n        \"carrierCode\": \"F9\",\r\n        \"opSuffix\": \"\"\r\n      }\r\n    }\r\n  ],\r\n  \"passengerKeys\": [\r\n    \"{{passengerKey_1}}\"\r\n  ],\r\n  \"currencyCode\": \"USD\",\r\n  \"feePricingMode\": 0,\r\n  \"ssrAvailabilityMode\": \"\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Baggage}}/GetSSRSKey",
+					"host": [
+						"{{BASEURI}}{{Baggage}}"
+					],
+					"path": [
+						"GetSSRSKey"
+					],
+					"query": [
+						{
+							"key": "AuthToken",
+							"value": "{{Auth.Token}}",
+							"disabled": true
+						},
+						{
+							"key": "FrontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AddSSRSKey",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"keys\": [\r\n        {\r\n            \"ssrKey\": \"{{ssrKey_BAG3_P1}}\",\r\n            \"count\": 1,\r\n            \"note\": \"\"\r\n        }\r\n    ],\r\n    \"forceWaveOnSell\": false,\r\n    \"currencyCode\": \"USD\",\r\n    \"feePricingMode\": 0\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Baggage}}/AddSSRSKey/SSRSKey",
+					"host": [
+						"{{BASEURI}}{{Baggage}}"
+					],
+					"path": [
+						"AddSSRSKey",
+						"SSRSKey"
+					],
+					"query": [
+						{
+							"key": "authToken",
+							"value": "{{Auth.Token}}",
+							"disabled": true
+						},
+						{
+							"key": "frontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetSSRSKey_Extra",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							"const response = pm.response.json();\r",
+							"const ssrs = response.data.journeySsrs[0].ssrs;\r",
+							"\r",
+							"ssrs.forEach(ssr => {\r",
+							"    if (ssr.ssrCode === \"AAFF\") {\r",
+							"        const ssrKey = ssr.passengersAvailability[\"MCFBRFQ-\"].ssrKey;\r",
+							"        pm.environment.set(\"ssrKey\", ssrKey);\r",
+							"        console.log(pm.environment.get(\"ssrKey\"));\r",
+							"    }\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "\r\n{\r\n  \"trips\": [\r\n    {\r\n      \"destination\": \"{{Destination}}\",\r\n      \"origin\": \"{{Origin}}\",\r\n      \"departureDate\": \"{{BeginDate}}\",\r\n      \"identifier\": {\r\n        \"identifier\": \"{{FirstIdentifier}}\",\r\n        \"carrierCode\": \"f9\",\r\n        \"opSuffix\": \"\"\r\n      }\r\n    }\r\n  ],\r\n  \"passengerKeys\": [\r\n    \"MCFBRFQ-\"\r\n  ],\r\n  \"currencyCode\": \"USD\",\r\n  \"feePricingMode\": 0,\r\n  \"ssrAvailabilityMode\": \"\"\r\n}\r\n ",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Extras}}/GetSSRSKey",
+					"host": [
+						"{{BASEURI}}{{Extras}}"
+					],
+					"path": [
+						"GetSSRSKey"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AddSSRSKey_Extra",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"keys\": [\r\n    {\r\n      \"ssrKey\": \"{{ssrKey}}\",\r\n      \"count\": 1,\r\n      \"note\": \"\"\r\n    }\r\n  ],\r\n  \"forceWaveOnSell\": true,\r\n  \"currencyCode\": \"USD\",\r\n  \"feePricingMode\": 0\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Extras}}/AddSSRSKey",
+					"host": [
+						"{{BASEURI}}{{Extras}}"
+					],
+					"path": [
+						"AddSSRSKey"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Offers",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 201\", function () {\r",
+							"    pm.response.to.have.status(201);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"var responseJSON = pm.response.json();\r",
+							"\r",
+							"// Test to check if the response contains the 'data' array\r",
+							"pm.test(\"Response body contains data array\", function () {\r",
+							"    pm.expect(responseJSON).to.have.property('data').that.is.an('array').that.is.not.empty;\r",
+							"});\r",
+							"\r",
+							"// Extract the 'id' from the first item in the data array and store it as an environment variable\r",
+							"pm.environment.set(\"offer_id\", responseJSON.data[0].id);\r",
+							"\r",
+							"pm.environment.set(\"htsSessionId\", pm.response.headers.get(\"htssessionid\"));\r",
+							"console.log(pm.environment.get(\"htsSessionId\"));"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Extras}}/internalv1/dafar/offers",
+					"host": [
+						"{{BASEURI}}{{Extras}}"
+					],
+					"path": [
+						"internalv1",
+						"dafar",
+						"offers"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Contract",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 201\", function () {\r",
+							"    pm.response.to.have.status(201);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							"var responseData = pm.response.json();\r",
+							"pm.environment.set(\"contractId\", responseData.data.offers[0].id);\r",
+							"\r",
+							"pm.environment.set(\"premium\", responseData.data.offers[0].premium);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n    \"{{offer_id}}\" \r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Extras}}/internalv1/dafar/contract",
+					"host": [
+						"{{BASEURI}}{{Extras}}"
+					],
+					"path": [
+						"internalv1",
+						"dafar",
+						"contract"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetQuotesync",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"",
+							"",
+							"pm.test(\"Response status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response time is less than 2000ms\", function () {",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+							"});",
+							"",
+							"var responseData = pm.response.json();",
+							"pm.environment.set(\"offerId\", responseData.data.offerId);",
+							"",
+							"pm.environment.set(\"totalCost\", responseData.data.quote.totalCost);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					},
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}",
+						"type": "text"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Extras}}/GetQuotesync?isGenericQuote=true",
+					"host": [
+						"{{BASEURI}}{{Extras}}"
+					],
+					"path": [
+						"GetQuotesync"
+					],
+					"query": [
+						{
+							"key": "isGenericQuote",
+							"value": "true"
+						},
+						{
+							"key": "",
+							"value": "",
+							"disabled": true
+						}
+					]
+				},
+				"description": "This is a PUT request and it is used to overwrite an existing piece of data. For instance, after you create an entity with a POST request, you may want to modify that later. You can do that using a PUT request. You typically identify the entity being updated by including an identifier in the URL (eg. `id=1`).\n\nA successful PUT request typically returns a `200 OK`, `201 Created`, or `204 No Content` response code."
+			},
+			"response": []
+		},
+		{
+			"name": "PromotionCodeValidation",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Booking}}/PromotionCodeValidation?promotionCode=WEBQA",
+					"host": [
+						"{{BASEURI}}{{Booking}}"
+					],
+					"path": [
+						"PromotionCodeValidation"
+					],
+					"query": [
+						{
+							"key": "promotionCode",
+							"value": "WEBQA"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "ApplyBookingPromotion",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "*/*"
+					},
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": " {\r\n  \"promotionCode\": \"WEBQA\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Booking}}/ApplyBookingPromotion",
+					"host": [
+						"{{BASEURI}}{{Booking}}"
+					],
+					"path": [
+						"ApplyBookingPromotion"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetCart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Store balanceDue as environment variable\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.environment.set(\"balanceDue\", jsonData.data.balanceDue);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Cart}}/GetCart",
+					"host": [
+						"{{BASEURI}}{{Cart}}"
+					],
+					"path": [
+						"GetCart"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetBooking",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							"var responseData = pm.response.json();\r",
+							"pm.environment.set(\"phoneNumber\", responseData.data.contacts.P.phoneNumbers[0].number);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Booking}}/GetBooking",
+					"host": [
+						"{{BASEURI}}{{Booking}}"
+					],
+					"path": [
+						"GetBooking"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetStoredPayments",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "",
+						"value": "",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Registration}}/GetStoredPayments?personKey={{personKey}}",
+					"host": [
+						"{{BASEURI}}{{Registration}}"
+					],
+					"path": [
+						"GetStoredPayments"
+					],
+					"query": [
+						{
+							"key": "personKey",
+							"value": "{{personKey}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AddStoredPayments",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"paymentMethodType\": 0,\r\n  \"accountName\": \"Barath\",\r\n  \"expiration\": \"12/31\",\r\n  \"paymentMethodCode\": \"VI\",\r\n  \"default\": false,\r\n  \"accountNumber\": \"xVhxNG9EqvXIcxE8VYm2KuGDo4JPXvaMlEF1fH6rt0TCPAu3KB7rvpia3tAm+zkrRa+dLylshak6wX2Yp7y+4qBU/mOCHDR3vqqC49jvYjd+4MxAxQtfEbwNTDEOzygrWTL5BW10tGq2Ko2KcZ2xMhVjWzEhIWxR42It0u4QeNPpmXyVBY0cVE8ytKxDeh+gwoxj9et9I7RFAfrWR3NIs3BOkHg9k+AzMsU026ik/jwU7le/nBu655KLqzG5P0rGsVXAaDZ/MBHF45hrdG/0X2k+4JBXqHSVXX4mPfoCGgdzGZpa+AfNWKP09kk1e08NDSWTHQ0JRvyfCyxmUo8ZrA==\"\r\n  }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Registration}}/AddStoredPayments?personKey=MTk2NzcxOTI-",
+					"host": [
+						"{{BASEURI}}{{Registration}}"
+					],
+					"path": [
+						"AddStoredPayments"
+					],
+					"query": [
+						{
+							"key": "personKey",
+							"value": "MTk2NzcxOTI-"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AddPayment",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"amount\":{{balanceDue}},\r\n  \"currencyCode\": \"USD\",\r\n  \"paymentMethodCode\": \"TP\",\r\n  \"paymentFields\": {\r\n              \"ACCTNO\": \"rc+OhxPqXRZtsiZkt0HhlClRUD7j5wH/1bPCdf9JFXRN8Pjqyx0zefSy7C7DdouHYE+yR8qIvCoUvMm/2OH9u7QX6n6tJoascegSmngSQ4r5OBygRNmu4upSNKAuhPB/T/Iiqt6Z9imtG5wJxk6oe1jzBfiqIU4RVRoeSKDLPk3g9aCe6/Y4SCno6AuAy1lVe6ZRgcz/bI1LQM0GMk6kaVQvwCf+5TasSYENYLFt8kUe0vYZlZs7S+QpcK6TcmkQs5++1tO7KMyp5UBZR+osullMA21O2c27RFoSrW02AiSzr8vB65/Q9HOE0Xtv0jX9QS+C4m5mNx+margWkE1Erg==\",\r\n              \"EXPDAT\": \"08/2038\",\r\n              \"CC::VerificationCode\": \"JN+hkzn9wb1n5ELOozPCZKZebVRYfq+cnZMMcqzOM8N9ni8n4ue0UJGHIsBYJm6TJZ77N37iQz06xTuFk9PdbXUnYociK4/dx/as7PclgE8SIu0pKP6n7XoaB1Fotc7GuDv1EgOpPaqlPutjzFcx2s7DJlIqC/stcoV61gOfl3/bfnU8JDM8YOCImGbF9EggR060UKh1l+4XQ14qmH03m+tJb5G7Z4u6nyLuuc+AZB4k77pkjD4Qzwh4csGAzMmL3v1dkKX06ewzqyLm5ll2o6htW3yom7Yia1NsyiRtQRO3Gz45TZQ+CMkKX0cB9YdotXJtA7OFiF3JhQwmKtHcxQ==\",\r\n             \"CC::AccountHolderName\": \"Barathnew2\",\r\n\"Avs::Address1\": \"1234\",\r\n\"Avs::Address2\": \"test1\",\r\n\"Avs::City\": \"chen\",\r\n\"Avs::PostalCode\": \"59820\",\r\n\"Avs::Country\": \"US\",\r\n\"Avs::StateOrProvince\": \"TX\",\r\n\"BillTo::Email\": \"C122167@flyfrontier.com\",\r\n\"BillTo::Phone\": \"74723847\"\r\n    }\r\n}\r\n\r\n/*{\r\n  \"amount\":329.04,\r\n  \"currencyCode\": \"USD\",\r\n  \"paymentMethodCode\": \"VI\",\r\n  \"paymentFields\": {\r\n              \"ACCTNO\": \"Y3UCcSp4luXgdVLw4XtPDjmGcqoHWVIfwXMggXYk64CRlHSZOBh1lJrH7i1kdIy12JwYHv0Hh/9f4oYiXxiyQ3P95fO8DPH8bUo5LLEiQMYwB/0bzti2bWEyR5Fse7w18JG3Dg5DZZ+JHkYVCSfVAEaWReQFPckQoexrX6X9kv8NrzS5aoPCLitkt1ZNoEhT6sphtNlwc397ZxJNrMSIXGh1oZhEissqz9L+9Rf2Y5a0qIu6PfsfL/scXKLtLJ92j6A6ebSM8gTWEW1p6XP9xCPeomsjAsDkc3iPJ5hFrrhKjEkGqwkv1TOuhm1Y3DLXAHWoSBbihqNh+RtI2qOIBQ==\",\r\n              \"EXPDAT\": \"2038-01-21\",\r\n              \"CC::VerificationCode\": \"JN+hkzn9wb1n5ELOozPCZKZebVRYfq+cnZMMcqzOM8N9ni8n4ue0UJGHIsBYJm6TJZ77N37iQz06xTuFk9PdbXUnYociK4/dx/as7PclgE8SIu0pKP6n7XoaB1Fotc7GuDv1EgOpPaqlPutjzFcx2s7DJlIqC/stcoV61gOfl3/bfnU8JDM8YOCImGbF9EggR060UKh1l+4XQ14qmH03m+tJb5G7Z4u6nyLuuc+AZB4k77pkjD4Qzwh4csGAzMmL3v1dkKX06ewzqyLm5ll2o6htW3yom7Yia1NsyiRtQRO3Gz45TZQ+CMkKX0cB9YdotXJtA7OFiF3JhQwmKtHcxQ==\",\r\n              \"CardHolderFirstName\": \"Sun\",\r\n              \"CardHolderLastName\": \"Shine\",\r\n              \"CC::AccountHolderName\": \"John SNOW\",\r\n              \"Avs::Address1\":\"1234\",\r\n\"Avs::City\":\"chen\",\r\n\"Avs::PostalCode\":\"59820\",\r\n\"Avs::Country\":\"US\"\r\n    }\r\n}*/",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Payment}}/AddPayment",
+					"host": [
+						"{{BASEURI}}{{Payment}}"
+					],
+					"path": [
+						"AddPayment"
+					],
+					"query": [
+						{
+							"key": "authToken",
+							"value": "{{Auth.Token}}",
+							"disabled": true
+						},
+						{
+							"key": "frontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "CommitBooking",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"receivedBy\": \"NCPANDROID\",\r\n    \"restrictionOverride\": true,\r\n    \"notifyContacts\": false,\r\n    \"comments\": [\r\n        {\r\n            \"type\": 0,\r\n           // \"text\": \"DDBE|Enrolled in the discount den loyalty subprogram\",\r\n       // \"text\":\"DDBQ | Loyalty Service Error: The booking has been added to a queue for manual enrollment in the discount den subprogram\",\r\n       // \"text\": \"WPBE| Enrolled in the Wild Pass loyalty subprogram (MGW)\",\r\n       //  \"text\":\"WPBQ | Loyalty Service Error: The booking has been added to a queue for manual enrollment in the wild pass subprogram {subprogramCode}\"\r\n            \"createdDate\": \"2024-08-21T10:25:49.187Z\",\r\n            \"sendToBookingSource\": true\r\n        }\r\n    ],\r\n    \"receivedReference\": \"NCPANDROID\",\r\n    \"deviceInfo\": {\r\n        \"deviceId\": \"cbloh28QTAaTkcu15D5Bp2\",\r\n        \"handle\": \"cbloh28QTAaTkcu15D5Bp2:APA91bGfqNTTkadi7hRFrJWfAk9oFf40clkUdqWqKVNHeUS1YciviZn3w7Ex5QFAHLHgOD0IKTnfFM5F9c2d0dGq99ErT0QeW3-p758EnJ-f5Atp9e2U74U\",\r\n        \"platform\": \"Android\",\r\n        \"membershipstatus\": \"elitesilver\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Booking}}/CommitBooking",
+					"host": [
+						"{{BASEURI}}{{Booking}}"
+					],
+					"path": [
+						"CommitBooking"
+					],
+					"query": [
+						{
+							"key": "Auth",
+							"value": null,
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetBookingStatus",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Store recordLocator as an environment variable\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.environment.set(\"recordLocator\", jsonData.data.data.recordLocator);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Booking}}/GetBookingStatus",
+					"host": [
+						"{{BASEURI}}{{Booking}}"
+					],
+					"path": [
+						"GetBookingStatus"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Event",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "htsSessionId",
+						"value": "{{htsSessionId}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    //Current sys date time\r\n  \"occurredDateTime\": \"2025-06-18T16:42:12.056Z\" \r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Extras}}/internalv1/dafar/event",
+					"host": [
+						"{{BASEURI}}{{Extras}}"
+					],
+					"path": [
+						"internalv1",
+						"dafar",
+						"event"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Payment",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n\"paymentMethod\": {\r\n    \"email\": \"c118805+testgold@flyfrontier.com\",\r\n    \"creditCard\": {\r\n      \"number\": \"4111111111111111\",\r\n      \"month\": \"09\",\r\n      \"year\": \"2029\",\r\n      \"firstName\": \"John\",\r\n      \"lastName\": \"Smith\",\r\n      \"address1\": \"123 12th St\",\r\n      \"address2\": \"Building B\",\r\n      \"city\": \"Quebec City\",\r\n      \"state\": \"QC\",\r\n      \"zip\": \"G1R 4S9\",\r\n      \"country\": \"US\",\r\n      \"verificationValue\": \"123\"\r\n    }\r\n  },\r\n  \"pnrReference\": \"{{recordLocator}}\",\r\n  \"phoneNumber\": \"7397226648\",\r\n  \"premiumAmount\": \"{{premium}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Extras}}/dafar/{{contractId}}/payment",
+					"host": [
+						"{{BASEURI}}{{Extras}}"
+					],
+					"path": [
+						"dafar",
+						"{{contractId}}",
+						"payment"
+					],
+					"query": [
+						{
+							"key": "authToken",
+							"value": "{{Auth.Token}}",
+							"disabled": true
+						},
+						{
+							"key": "frontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetPolicyPurchase",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response time is less than 2000ms\", function () {",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					},
+					{
+						"key": "AuthToken",
+						"value": "{{Auth.Token}}",
+						"type": "text"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"offerId\": \"{{offerId}}\",\r\n    \"cardDetails\": {\r\n        \"amount\": {{totalCost}},\r\n        \"cardHolderAddress\": {\r\n            \"city\": \"Austin\",\r\n            \"countryCode\": \"US\",\r\n            \"lineOne\": \"DOWNSTREET\",\r\n            \"lineThree\": \"\",\r\n            \"lineTwo\": \"st\",\r\n            \"postalCode\": \"79922\",\r\n            \"provinceState\": \"TX\",\r\n            \"stationCode\": \"DEN\",\r\n            \"type\": 0\r\n        },\r\n        \"cardHolderName\": \"Sun Shine\",\r\n        \"cardNumber\":\"rc+OhxPqXRZtsiZkt0HhlClRUD7j5wH/1bPCdf9JFXRN8Pjqyx0zefSy7C7DdouHYE+yR8qIvCoUvMm/2OH9u7QX6n6tJoascegSmngSQ4r5OBygRNmu4upSNKAuhPB/T/Iiqt6Z9imtG5wJxk6oe1jzBfiqIU4RVRoeSKDLPk3g9aCe6/Y4SCno6AuAy1lVe6ZRgcz/bI1LQM0GMk6kaVQvwCf+5TasSYENYLFt8kUe0vYZlZs7S+QpcK6TcmkQs5++1tO7KMyp5UBZR+osullMA21O2c27RFoSrW02AiSzr8vB65/Q9HOE0Xtv0jX9QS+C4m5mNx+margWkE1Erg==\",\r\n        \"cardType\": \"TP\",\r\n        \"currencyCode\": \"USD\",\r\n        \"expirationDate\": \"08/2038\",\r\n        \"securityCode\": \"JN+hkzn9wb1n5ELOozPCZKZebVRYfq+cnZMMcqzOM8N9ni8n4ue0UJGHIsBYJm6TJZ77N37iQz06xTuFk9PdbXUnYociK4/dx/as7PclgE8SIu0pKP6n7XoaB1Fotc7GuDv1EgOpPaqlPutjzFcx2s7DJlIqC/stcoV61gOfl3/bfnU8JDM8YOCImGbF9EggR060UKh1l+4XQ14qmH03m+tJb5G7Z4u6nyLuuc+AZB4k77pkjD4Qzwh4csGAzMmL3v1dkKX06ewzqyLm5ll2o6htW3yom7Yia1NsyiRtQRO3Gz45TZQ+CMkKX0cB9YdotXJtA7OFiF3JhQwmKtHcxQ==\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Extras}}/GetPolicyPurchase",
+					"host": [
+						"{{BASEURI}}{{Extras}}"
+					],
+					"path": [
+						"GetPolicyPurchase"
+					]
+				},
+				"description": "This is a PUT request and it is used to overwrite an existing piece of data. For instance, after you create an entity with a POST request, you may want to modify that later. You can do that using a PUT request. You typically identify the entity being updated by including an identifier in the URL (eg. `id=1`).\n\nA successful PUT request typically returns a `200 OK`, `201 Created`, or `204 No Content` response code."
+			},
+			"response": []
+		},
+		{
+			"name": "AddSubProgramSavingsByMemberId Copy",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}",
+						"type": "text"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}",
+						"type": "text"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"memberId\": \"{{programNumber}}\",\r\n  \"subprogramCode\": \"GW\",\r\n  \"partnerCode\": \"F9\",\r\n  \"referenceNumber\": \"RDQTFZ\",\r\n  \"transactionDate\": \"2024-12-24T12:16:25.671Z\",\r\n  \"market\": \"DEN-ATL\",\r\n  \"category\": \"Fare\",\r\n  \"categoryComment\": \"DOMOUTBOUND\",\r\n  \"originalCost\": 544.48,\r\n  \"paidCost\": 60.48\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Loyalty}}/AddMemberSubProgramSavings",
+					"host": [
+						"{{BASEURI}}{{Loyalty}}"
+					],
+					"path": [
+						"AddMemberSubProgramSavings"
+					],
+					"query": [
+						{
+							"key": "",
+							"value": "",
+							"disabled": true
+						},
+						{
+							"key": "memberId",
+							"value": "99999998734",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "SendEmailConfirmationByRecordLocator",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.execution.setNextRequest(null);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "FrontierToken",
+						"value": "{{FrontierToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"recordLocator\": \"{{recordLocator}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Booking}}/SendEmailConfirmationByRecordLocator",
+					"host": [
+						"{{BASEURI}}{{Booking}}"
+					],
+					"path": [
+						"SendEmailConfirmationByRecordLocator"
+					],
+					"query": [
+						{
+							"key": "authToken",
+							"value": "{{Auth.Token}}",
+							"disabled": true
+						},
+						{
+							"key": "frontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						},
+						{
+							"key": "recordLocator",
+							"value": "REDM7Q",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetPaymentVoucher",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					},
+					{
+						"key": "voucherNumber",
+						"value": "Hv8RdqqG8QN5raIoowhHPtIKb5Zwf7oirZvxbO9n25EWxMvJ2HZJ75FGDbmCgplibIS1L65/eAXz0PjG7h6WPXRM8j4j86Ru3pBwxCjwy7L5yBnt6tv1ZryOntMKCfI8skZZEpk9jPbltVG7bzgDd2akI+wG5A/RV8LrDSIli0Zg5lxDLGbBift9WGZePlesSgIYJUoHjQx1PLU3NPapq66wCVdAkU06SgYshyx455Q3PKEdxNu1rItuc2Eziunzy8EUqlQEqKYWb6Nc84zZuue8zHPDFcHoAX3wKhgA/upWuctjlbzA2gCFjqnGRY3o+BmR95sfwGRSV5Ou54MfGg==",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Payment}}/GetVoucherPayment?voucherNumber={{voucherNumber}}&overrideRestrictions=true",
+					"host": [
+						"{{BASEURI}}{{Payment}}"
+					],
+					"path": [
+						"GetVoucherPayment"
+					],
+					"query": [
+						{
+							"key": "authToken",
+							"value": "{{Auth.Token}}",
+							"disabled": true
+						},
+						{
+							"key": "frontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						},
+						{
+							"key": "voucherNumber",
+							"value": "{{voucherNumber}}"
+						},
+						{
+							"key": "overrideRestrictions",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AddVoucherPayment",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"currencyCode\": \"USD\",\r\n  \"amount\": \"150\",\r\n  \"referenceCode\": \"115117585824400001\",\r\n  \"paymentMethodCode\": \"VO\",\r\n  \"overrideRestrictions\": \"true\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Payment}}/AddVoucherPayment",
+					"host": [
+						"{{BASEURI}}{{Payment}}"
+					],
+					"path": [
+						"AddVoucherPayment"
+					],
+					"query": [
+						{
+							"key": "authToken",
+							"value": "{{Auth.Token}}",
+							"disabled": true
+						},
+						{
+							"key": "frontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DeleteVoucherPayment",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASEURI}}{{Payment}}/DeleteVoucherPayment?voucherPaymentReference=115117585824400001",
+					"host": [
+						"{{BASEURI}}{{Payment}}"
+					],
+					"path": [
+						"DeleteVoucherPayment"
+					],
+					"query": [
+						{
+							"key": "voucherPaymentReference",
+							"value": "115117585824400001"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "RetrieveBookingCredit",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Payment}}/RetrieveBookingCredit?recordLocator={{recordLocator}}&emailAddress={{username}}",
+					"host": [
+						"{{BASEURI}}{{Payment}}"
+					],
+					"path": [
+						"RetrieveBookingCredit"
+					],
+					"query": [
+						{
+							"key": "recordLocator",
+							"value": "{{recordLocator}}"
+						},
+						{
+							"key": "lastName",
+							"value": "Traveler",
+							"disabled": true
+						},
+						{
+							"key": "emailAddress",
+							"value": "{{username}}"
+						},
+						{
+							"key": "frontierMilesNumber",
+							"value": "mXDbfcS0Le/0pma3NYWIgw==",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AppliesBookingCredit",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 2000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "*/*"
+					},
+					{
+						"key": "authToken",
+						"value": "{{Auth.Token}}"
+					},
+					{
+						"key": "frontierToken",
+						"value": "{{FrontierToken}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Ocp-Apim-Subscription-Key",
+						"value": "{{Subscription-Key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"request\": {\n    \"currencyCode\": \"USD\",\n    \"amount\": \"178.98\",\n    \"comment\": \"string\"\n  },\n  \"validation\": {\n    \"recordLocator\": \"MHU14K\",\n    \"lastName\": \"Silver\"\n    /*\"emailAddress\": \"string\",\n    \"origin\": \"str\",\n    \"firstName\": \"string\",\n   \n    \"customerNumber\": \"string\",\n    \"departureDate\": \"2024-11-22T09:15:12.450Z\"*/\n  }\n}\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASEURI}}{{Payment}}/AppliesBookingCredit",
+					"host": [
+						"{{BASEURI}}{{Payment}}"
+					],
+					"path": [
+						"AppliesBookingCredit"
+					],
+					"query": [
+						{
+							"key": "authToken",
+							"value": "{{Auth.Token}}",
+							"disabled": true
+						},
+						{
+							"key": "frontierToken",
+							"value": "{{FrontierToken}}",
+							"disabled": true
+						},
+						{
+							"key": "Ocp-Apim-Subscription-Key",
+							"value": "{{Subscription-Key}}",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "passengerKey_1",
+			"value": ""
+		}
+	]
+}
